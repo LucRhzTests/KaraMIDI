@@ -1,1 +1,832 @@
-const API_URL = "https://script.google.com/macros/s/AKfycby6rJLRFS2QQTuo4uw8R-Ayqy5kGAalMccBIBhH6P3K_Ty3kmUh2zD5Qr83MHL6rtsq/exec";
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>KaraMIDI — Catálogo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: rgba(20, 29, 48, 0.85);
+      --bg-card-hover: rgba(30, 44, 72, 0.95);
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.08), transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 14px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 16px 0 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.surprise {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(236, 72, 153, 0.25));
+      border-color: rgba(236, 72, 153, 0.4);
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    #search {
+      width: 100%;
+      padding: 13px 42px 13px 42px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #search::placeholder { color: #64748b; }
+
+    #search:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18), 0 0 22px rgba(56, 189, 248, 0.12);
+    }
+
+    #clearBtn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(148, 163, 184, 0.15);
+      border: none;
+      color: var(--text);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+    .tab.active {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    .sort-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .sort-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .alpha-bar {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .alpha-bar::-webkit-scrollbar { display: none; }
+
+    .alpha-btn {
+      flex-shrink: 0;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .alpha-btn.active {
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 12px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .card:active { transform: scale(0.99); }
+
+    .code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 7px 10px;
+      border-radius: 10px;
+      min-width: 78px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .song-title {
+      flex: 1;
+      font-size: 0.94rem;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    mark {
+      background: rgba(250, 204, 21, 0.25);
+      color: #fde047;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+    .fav-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .fav-btn:hover { transform: scale(1.18); background: rgba(255,255,255,0.06); }
+
+    .empty, .loading {
+      text-align: center;
+      padding: 56px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Modais */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .overlay.show { display: flex; animation: fadeIn 0.16s ease; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(160deg, #131c31, #0b1120);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.12);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .modal-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .big-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: linear-gradient(90deg, var(--cyan), #c084fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 8px 0 12px;
+      line-height: 1.1;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .btn-primary:hover, .btn-secondary:hover { filter: brightness(1.1); }
+
+    .qr-box {
+      background: #fff;
+      padding: 14px;
+      border-radius: 16px;
+      display: inline-block;
+      margin: 14px 0 10px;
+    }
+
+    .qr-box img { display: block; width: 200px; height: 200px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green);
+      color: #052e16;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .hide-sm { display: none; }
+      .big-code { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-row">
+        <div class="brand">
+          <div class="logo-badge">🎤</div>
+          <div>
+            <h1>KaraMIDI</h1>
+            <div class="subtitle" id="totalSubtitle">Carregando catálogo...</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="icon-btn surprise" id="surpriseBtn" title="Escolher música aleatória">
+            🎲 <span class="hide-sm">Roleta</span>
+          </button>
+          <button class="icon-btn" id="qrBtn" title="Abrir QR Code">
+            📱 <span class="hide-sm">QR</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search" placeholder="Buscar música, artista ou código..." autocomplete="off">
+        <button id="clearBtn" title="Limpar busca">✕</button>
+      </div>
+
+      <div class="tabs-row">
+        <div class="tabs">
+          <button class="tab active" data-tab="all">Todas</button>
+          <button class="tab" data-tab="fav">❤️ Favoritas (<span id="favCount">0</span>)</button>
+          <button class="tab" data-tab="recent">🕒 Recentes</button>
+        </div>
+        <button class="sort-btn" id="sortBtn">Ordenar: Código</button>
+      </div>
+
+      <div class="alpha-bar" id="alphaBar"></div>
+    </header>
+
+    <div class="status">
+      <span id="countText"></span>
+      <span>Toque na música para ver o código grande</span>
+    </div>
+
+    <div id="list">
+      <div class="loading">Carregando músicas...</div>
+    </div>
+  </div>
+
+  <!-- Modal Código Gigante -->
+  <div class="overlay" id="songModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('songModal')">✕</button>
+      <div class="modal-label">Digite no Karaokê</div>
+      <div class="big-code" id="modalCode">000000</div>
+      <div class="modal-title" id="modalTitle">Nome da música</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="modalFavBtn">🤍 Favoritar</button>
+        <button class="btn-primary" id="modalCopyBtn">Copiar Código</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal QR Code -->
+  <div class="overlay" id="qrModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('qrModal')">✕</button>
+      <div class="modal-label">Compartilhar na festa</div>
+      <div class="modal-title" style="margin-bottom:4px;">Escaneie para abrir o catálogo no celular</div>
+      <div class="qr-box">
+        <img id="qrImg" alt="QR Code do Catálogo">
+      </div>
+      <div class="subtitle" style="margin-bottom:16px;">Qualquer pessoa pode abrir sem fazer login</div>
+      <button class="btn-primary" style="width:100%;" onclick="copyPageUrl()">Copiar Link</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby6rJLRFS2QQTuo4uw8R-Ayqy5kGAalMccBIBhH6P3K_Ty3kmUh2zD5Qr83MHL6rtsq/exec";
+
+    let allSongs = [];
+    let currentTab = 'all';
+    let currentLetter = 'ALL';
+    let sortMode = 'code';
+    let activeSong = null;
+
+    let favorites = JSON.parse(localStorage.getItem('karamidi_favs') || '[]');
+    let recents = JSON.parse(localStorage.getItem('karamidi_recents') || '[]');
+
+    const listEl = document.getElementById('list');
+    const searchEl = document.getElementById('search');
+    const clearBtn = document.getElementById('clearBtn');
+    const countText = document.getElementById('countText');
+    const totalSubtitle = document.getElementById('totalSubtitle');
+    const favCountEl = document.getElementById('favCount');
+    const sortBtn = document.getElementById('sortBtn');
+    const alphaBar = document.getElementById('alphaBar');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    const letters = ['ALL', '0-9', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+
+    function normalize(str) {
+      return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function highlightText(text, query) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const escapedQ = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${escapedQ})`, 'ig');
+      return safe.replace(regex, '<mark>$1</mark>');
+    }
+
+    function buildAlphaBar() {
+      alphaBar.innerHTML = letters.map(l => `
+        <button class="alpha-btn ${l === currentLetter ? 'active' : ''}" data-letter="${l}">
+          ${l === 'ALL' ? 'Todas' : l}
+        </button>
+      `).join('');
+
+      alphaBar.querySelectorAll('.alpha-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentLetter = btn.dataset.letter;
+          alphaBar.querySelectorAll('.alpha-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          updateView();
+        });
+      });
+    }
+
+    function saveFavorites() {
+      localStorage.setItem('karamidi_favs', JSON.stringify(favorites));
+      favCountEl.textContent = favorites.length;
+    }
+
+    function toggleFav(code, e) {
+      if (e) e.stopPropagation();
+      const idx = favorites.indexOf(code);
+      if (idx >= 0) {
+        favorites.splice(idx, 1);
+        showToast('Removida das favoritas');
+      } else {
+        favorites.push(code);
+        showToast('Adicionada às favoritas ❤️');
+      }
+      saveFavorites();
+      if (activeSong && activeSong.code === code) {
+        updateModalFavBtn(code);
+      }
+      updateView();
+    }
+
+    function addRecent(code) {
+      recents = [code, ...recents.filter(c => c !== code)].slice(0, 25);
+      localStorage.setItem('karamidi_recents', JSON.stringify(recents));
+    }
+
+    function updateModalFavBtn(code) {
+      const btn = document.getElementById('modalFavBtn');
+      const isFav = favorites.includes(code);
+      btn.textContent = isFav ? '❤️ Favorita' : '🤍 Favoritar';
+    }
+
+    function openSongModal(code) {
+      const song = allSongs.find(s => s.code === code);
+      if (!song) return;
+      activeSong = song;
+      addRecent(song.code);
+      document.getElementById('modalCode').textContent = song.code;
+      document.getElementById('modalTitle').textContent = song.title;
+      updateModalFavBtn(song.code);
+      document.getElementById('songModal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function copyPageUrl() {
+      copyText(window.location.href, 'Link copiado!');
+    }
+
+    function getFilteredSongs() {
+      const rawQuery = searchEl.value.trim();
+      const q = normalize(rawQuery);
+      let items = allSongs;
+
+      if (currentTab === 'fav') {
+        items = items.filter(s => favorites.includes(s.code));
+      } else if (currentTab === 'recent') {
+        items = recents.map(c => allSongs.find(s => s.code === c)).filter(Boolean);
+      }
+
+      if (currentTab !== 'recent' && currentLetter !== 'ALL') {
+        items = items.filter(s => {
+          const first = s.normTitle.charAt(0);
+          if (currentLetter === '0-9') return /^[0-9]/.test(first);
+          return first === currentLetter.toLowerCase();
+        });
+      }
+
+      if (q) {
+        items = items.filter(s => s.searchKey.includes(q));
+      }
+
+      if (currentTab !== 'recent') {
+        items = [...items].sort((a, b) => {
+          if (sortMode === 'alpha') return a.normTitle.localeCompare(b.normTitle);
+          return a.code.localeCompare(b.code);
+        });
+      }
+
+      return { items, rawQuery };
+    }
+
+    function updateView() {
+      const { items, rawQuery } = getFilteredSongs();
+      clearBtn.style.display = rawQuery ? 'block' : 'none';
+
+      if (items.length === 0) {
+        let msg = 'Nenhuma música encontrada 😢';
+        if (currentTab === 'fav' && favorites.length === 0) msg = 'Você ainda não favoritou nenhuma música ❤️';
+        if (currentTab === 'recent' && recents.length === 0) msg = 'As músicas que você abrir vão aparecer aqui 🕒';
+        listEl.innerHTML = `<div class="empty">${msg}</div>`;
+        countText.textContent = '0 resultados';
+        return;
+      }
+
+      const maxShow = 180;
+      const slice = items.slice(0, maxShow);
+      countText.textContent = items.length > maxShow
+        ? `Mostrando ${maxShow} de ${items.length} músicas`
+        : `${items.length} música(s)`;
+
+      listEl.innerHTML = slice.map(s => {
+        const isFav = favorites.includes(s.code);
+        return `
+          <div class="card" onclick="openSongModal('${s.code}')">
+            <div class="code">${s.code}</div>
+            <div class="song-title">${highlightText(s.title, rawQuery)}</div>
+            <button class="fav-btn" title="Favoritar" onclick="toggleFav('${s.code}', event)">
+              ${isFav ? '❤️' : '🤍'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    searchEl.addEventListener('input', updateView);
+    clearBtn.addEventListener('click', () => {
+      searchEl.value = '';
+      updateView();
+      searchEl.focus();
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentTab = tab.dataset.tab;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        alphaBar.style.display = currentTab === 'recent' ? 'none' : 'flex';
+        updateView();
+      });
+    });
+
+    sortBtn.addEventListener('click', () => {
+      sortMode = sortMode === 'code' ? 'alpha' : 'code';
+      sortBtn.textContent = `Ordenar: ${sortMode === 'code' ? 'Código' : 'A–Z'}`;
+      updateView();
+    });
+
+    document.getElementById('surpriseBtn').addEventListener('click', () => {
+      if (allSongs.length === 0) return;
+      const pick = allSongs[Math.floor(Math.random() * allSongs.length)];
+      openSongModal(pick.code);
+    });
+
+    document.getElementById('qrBtn').addEventListener('click', () => {
+      const url = encodeURIComponent(window.location.href);
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+      document.getElementById('qrModal').classList.add('show');
+    });
+
+    document.getElementById('modalCopyBtn').addEventListener('click', () => {
+      if (activeSong) copyText(activeSong.code, `Código ${activeSong.code} copiado!`);
+    });
+
+    document.getElementById('modalFavBtn').addEventListener('click', () => {
+      if (activeSong) toggleFav(activeSong.code);
+    });
+
+    document.querySelectorAll('.overlay').forEach(ov => {
+      ov.addEventListener('click', e => {
+        if (e.target === ov) ov.classList.remove('show');
+      });
+    });
+
+    buildAlphaBar();
+    saveFavorites();
+
+    fetch(API_URL)
+      .then(res => {
+        if (!res.ok) throw new Error('Falha na API');
+        return res.json();
+      })
+      .then(data => {
+        allSongs = data.map(s => ({
+          ...s,
+          normTitle: normalize(s.title),
+          searchKey: normalize(s.code + ' ' + s.title)
+        }));
+        totalSubtitle.textContent = `${allSongs.length} músicas disponíveis`;
+        updateView();
+      })
+      .catch(() => {
+        listEl.innerHTML = '<div class="empty">Erro ao carregar as músicas da planilha. Confira se a API está pública.</div>';
+      });
+  </script>
+</body>
+</html>
