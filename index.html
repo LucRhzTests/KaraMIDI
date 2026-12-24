@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>KaraMIDI — Catálogo</title>
+  <title>KaraMIDI — Catálogo & Fila ao Vivo</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Firebase SDK (Compat para funcionar direto no GitHub Pages) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg: #05070e;
       --glass: rgba(255, 255, 255, 0.045);
       --glass-hover: rgba(255, 255, 255, 0.085);
-      --glass-strong: rgba(15, 20, 34, 0.72);
       --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(125, 211, 252, 0.45);
       --cyan: #38bdf8;
       --indigo: #818cf8;
       --violet: #a855f7;
@@ -34,7 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* Fundo Aurora animado */
     .aurora {
       position: fixed;
       inset: 0;
@@ -52,32 +52,24 @@
     }
 
     .orb-1 {
-      width: 420px;
-      height: 420px;
+      width: 420px; height: 420px;
       background: radial-gradient(circle, #38bdf8, transparent 70%);
-      top: -120px;
-      left: -80px;
+      top: -120px; left: -80px;
     }
 
     .orb-2 {
-      width: 460px;
-      height: 460px;
+      width: 460px; height: 460px;
       background: radial-gradient(circle, #a855f7, transparent 70%);
-      top: 18%;
-      right: -140px;
-      animation-duration: 22s;
-      animation-delay: -5s;
+      top: 18%; right: -140px;
+      animation-duration: 22s; animation-delay: -5s;
     }
 
     .orb-3 {
-      width: 380px;
-      height: 380px;
+      width: 380px; height: 380px;
       background: radial-gradient(circle, #ec4899, transparent 70%);
-      bottom: -120px;
-      left: 25%;
+      bottom: -120px; left: 25%;
       opacity: 0.16;
-      animation-duration: 26s;
-      animation-delay: -9s;
+      animation-duration: 26s; animation-delay: -9s;
     }
 
     @keyframes floatOrb {
@@ -86,7 +78,6 @@
       100% { transform: translate(-24px, 42px) scale(0.95); }
     }
 
-    /* Textura noise ultra sutil */
     .grain {
       position: fixed;
       inset: 0;
@@ -97,22 +88,17 @@
       background-size: 3px 3px;
     }
 
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .container { max-width: 780px; margin: 0 auto; }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(5, 7, 14, 0.72);
+      background: rgba(5, 7, 14, 0.74);
       backdrop-filter: blur(20px) saturate(140%);
       -webkit-backdrop-filter: blur(20px) saturate(140%);
-      padding: 16px 0 12px;
+      padding: 14px 14px 12px;
       margin: 0 -14px;
-      padding-left: 14px;
-      padding-right: 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
@@ -121,29 +107,23 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .logo-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: grid; place-items: center;
+      font-size: 1.15rem;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(168, 85, 247, 0.9));
       box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255,255,255,0.4);
     }
 
     h1 {
       font-family: 'Space Grotesk', 'Inter', sans-serif;
-      font-size: 1.38rem;
+      font-size: 1.32rem;
       font-weight: 700;
       letter-spacing: -0.03em;
       background: linear-gradient(95deg, #ffffff 20%, #bae6fd 70%, #d8b4fe);
@@ -151,17 +131,9 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .subtitle {
-      font-size: 0.72rem;
-      color: var(--muted);
-      font-weight: 500;
-    }
+    .subtitle { font-size: 0.71rem; color: var(--muted); font-weight: 500; }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 5px; }
 
     .icon-btn {
       background: var(--glass);
@@ -169,60 +141,106 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 0.84rem;
+      padding: 7px 10px;
+      font-size: 0.82rem;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .icon-btn:hover {
-      background: var(--glass-hover);
-      border-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-
+    .icon-btn:hover { background: var(--glass-hover); border-color: rgba(255, 255, 255, 0.22); }
     .icon-btn:active { transform: scale(0.95); }
 
     .icon-btn.surprise {
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 63, 94, 0.25));
       border-color: rgba(244, 63, 94, 0.42);
-      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.18);
     }
 
-    .search-wrap {
-      position: relative;
-      margin-bottom: 12px;
-      transition: transform 0.2s ease;
+    /* Barra de Presença / Online agora */
+    .presence-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.74rem;
     }
 
-    .search-wrap:focus-within {
-      transform: scale(1.01);
+    .online-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
     }
+
+    .online-left::-webkit-scrollbar { display: none; }
+
+    .online-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      flex-shrink: 0;
+    }
+
+    .online-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #e2e8f0;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .online-pill.me {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .nick-edit-btn {
+      background: none;
+      border: none;
+      color: var(--cyan);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-wrap { position: relative; margin-bottom: 10px; }
 
     .search-icon {
       position: absolute;
-      left: 15px;
-      top: 50%;
+      left: 14px; top: 50%;
       transform: translateY(-50%);
-      font-size: 0.96rem;
-      opacity: 0.7;
+      font-size: 0.94rem; opacity: 0.7;
       pointer-events: none;
     }
 
     #search {
       width: 100%;
-      padding: 13px 42px 13px 42px;
-      font-size: 0.96rem;
+      padding: 12px 40px 12px 40px;
+      font-size: 0.94rem;
       font-family: inherit;
       color: var(--text);
       background: rgba(255, 255, 255, 0.055);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 15px;
+      border-radius: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.25s, background 0.2s;
     }
@@ -232,23 +250,18 @@
     #search:focus {
       background: rgba(255, 255, 255, 0.085);
       border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12), 0 10px 28px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
     }
 
     #clearBtn {
       position: absolute;
-      right: 10px;
-      top: 50%;
+      right: 10px; top: 50%;
       transform: translateY(-50%);
       background: rgba(255, 255, 255, 0.12);
-      border: none;
-      color: var(--text);
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      font-size: 0.78rem;
-      cursor: pointer;
-      display: none;
+      border: none; color: var(--text);
+      width: 26px; height: 26px;
+      border-radius: 50%; font-size: 0.78rem;
+      cursor: pointer; display: none;
     }
 
     .tabs-row {
@@ -262,31 +275,34 @@
 
     .tabs {
       display: flex;
-      gap: 4px;
+      gap: 3px;
       background: rgba(255, 255, 255, 0.04);
       padding: 4px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+      scrollbar-width: none;
     }
+
+    .tabs::-webkit-scrollbar { display: none; }
 
     .tab {
       background: transparent;
       border: none;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.18s ease;
     }
 
-    .tab:hover { color: var(--text); }
-
     .tab.active {
       color: #fff;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.13);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
@@ -295,15 +311,12 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-
-    .sort-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.22); }
 
     .alpha-bar {
       display: flex;
@@ -317,38 +330,33 @@
 
     .alpha-btn {
       flex-shrink: 0;
-      min-width: 30px;
-      height: 27px;
-      padding: 0 9px;
+      min-width: 30px; height: 26px;
+      padding: 0 8px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       background: rgba(255, 255, 255, 0.03);
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .alpha-btn.active {
       background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+      color: #fff; border-color: transparent;
     }
 
-    /* Toolbars de Favoritas e Sessão (Recentes) */
-    .fav-toolbar, .session-bar {
+    .fav-toolbar, .session-bar, .queue-toolbar {
       display: none;
       margin: 12px 0 4px;
       gap: 8px;
       align-items: center;
     }
 
-    .fav-toolbar.show, .session-bar.show { display: flex; }
+    .fav-toolbar.show, .session-bar.show, .queue-toolbar.show { display: flex; }
 
-    .session-bar {
+    .session-bar, .queue-toolbar {
       justify-content: space-between;
       background: var(--glass);
       border: 1px solid rgba(255, 255, 255, 0.08);
@@ -358,32 +366,19 @@
       color: #cbd5e1;
     }
 
-    .session-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 600;
-    }
-
-    .session-timer {
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--cyan);
-      font-weight: 700;
-    }
+    .session-timer { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-weight: 700; }
 
     .reset-session-btn {
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       padding: 5px 10px;
       border-radius: 8px;
       cursor: pointer;
     }
-
-    .reset-session-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
 
     .wa-btn {
       flex: 1;
@@ -391,11 +386,8 @@
       border: 1px solid rgba(16, 185, 129, 0.4);
       color: #6ee7b7;
       font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 9px 12px;
-      border-radius: 11px;
-      cursor: pointer;
+      font-size: 0.82rem; font-weight: 700;
+      padding: 9px 12px; border-radius: 11px; cursor: pointer;
     }
 
     .clear-fav-btn {
@@ -403,28 +395,20 @@
       border: 1px solid rgba(244, 63, 94, 0.35);
       color: #fda4af;
       font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 9px 12px;
-      border-radius: 11px;
-      cursor: pointer;
+      font-size: 0.82rem; font-weight: 600;
+      padding: 9px 12px; border-radius: 11px; cursor: pointer;
     }
 
     .status {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin: 14px 2px 10px;
+      margin: 12px 2px 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
     }
 
-    #list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    #list { display: flex; flex-direction: column; gap: 8px; }
 
     .card {
       background: var(--glass);
@@ -432,100 +416,96 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 16px;
-      padding: 12px 14px;
+      padding: 12px 13px;
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 12px;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.2s ease;
-      animation: cardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      transition: transform 0.15s ease, background 0.18s ease, border-color 0.18s ease;
     }
 
     .card:hover {
       background: var(--glass-hover);
-      border-color: rgba(125, 211, 252, 0.32);
-      transform: translateY(-2px);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      border-color: rgba(125, 211, 252, 0.3);
+      transform: translateY(-1px);
     }
 
-    .card:active { transform: scale(0.985); }
+    .card.sung-card {
+      opacity: 0.55;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .card.sung-card .song-main { text-decoration: line-through; }
 
     .code {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: #bae6fd;
       background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.22);
-      padding: 8px 10px;
+      padding: 8px 9px;
       border-radius: 11px;
-      min-width: 78px;
+      min-width: 74px;
       text-align: center;
       flex-shrink: 0;
     }
 
-    .song-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .song-info { flex: 1; min-width: 0; }
+    .song-main { font-size: 0.94rem; font-weight: 600; line-height: 1.3; color: var(--text); word-break: break-word; }
+    .song-sub { font-size: 0.77rem; font-weight: 500; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .song-main {
-      font-size: 0.95rem;
-      font-weight: 600;
-      line-height: 1.3;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .song-sub {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sung-tag {
+    .singer-badge {
       display: inline-block;
-      margin-left: 6px;
-      font-size: 0.67rem;
-      font-weight: 600;
-      color: var(--dim);
-      letter-spacing: 0.01em;
+      margin-top: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    mark {
-      background: rgba(250, 204, 21, 0.24);
-      color: #fde047;
-      padding: 0 2px;
-      border-radius: 4px;
+    .queue-actions { display: flex; gap: 5px; flex-shrink: 0; }
+
+    .q-btn {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
     }
+
+    .q-btn.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .q-btn.del {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+
+    .sung-tag { display: inline-block; margin-left: 6px; font-size: 0.67rem; font-weight: 600; color: var(--dim); }
+
+    mark { background: rgba(250, 204, 21, 0.24); color: #fde047; padding: 0 2px; border-radius: 4px; }
 
     .fav-btn {
       position: relative;
-      background: none;
-      border: none;
-      font-size: 1.18rem;
-      cursor: pointer;
-      padding: 7px;
-      border-radius: 10px;
-      transition: transform 0.15s ease, background 0.15s ease;
+      background: none; border: none;
+      font-size: 1.15rem; cursor: pointer;
+      padding: 6px; border-radius: 10px;
       flex-shrink: 0;
     }
 
-    .fav-btn:hover { transform: scale(1.16); background: rgba(255,255,255,0.06); }
-
-    .fav-btn.pop {
-      animation: heartPop 0.35s cubic-bezier(0.22, 1.6, 0.36, 1);
-    }
+    .fav-btn.pop { animation: heartPop 0.35s cubic-bezier(0.22, 1.6, 0.36, 1); }
 
     @keyframes heartPop {
       0% { transform: scale(0.8); }
@@ -535,8 +515,7 @@
 
     .spark {
       position: fixed;
-      width: 6px;
-      height: 6px;
+      width: 6px; height: 6px;
       border-radius: 50%;
       pointer-events: none;
       z-index: 90;
@@ -548,358 +527,167 @@
       to { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
     }
 
-    .load-more-wrap {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 18px;
-      flex-wrap: wrap;
-    }
+    .load-more-wrap { display: flex; gap: 8px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 
     .load-more-btn {
       background: var(--glass);
-      backdrop-filter: blur(12px);
       border: 1px solid rgba(56, 189, 248, 0.35);
       color: #bae6fd;
       font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 11px 18px;
-      border-radius: 13px;
-      cursor: pointer;
+      font-size: 0.85rem; font-weight: 700;
+      padding: 11px 18px; border-radius: 13px; cursor: pointer;
     }
 
-    .load-more-btn.all {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
+    .load-more-btn.all { color: var(--text); border-color: rgba(255, 255, 255, 0.16); }
 
-    .empty, .loading {
-      text-align: center;
-      padding: 58px 16px;
-      color: var(--muted);
-      font-size: 0.94rem;
-    }
+    .empty, .loading { text-align: center; padding: 54px 16px; color: var(--muted); font-size: 0.94rem; }
 
     #topBtn {
-      position: fixed;
-      right: 18px;
-      bottom: 22px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
+      position: fixed; right: 18px; bottom: 22px;
+      width: 44px; height: 44px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(15, 20, 34, 0.82);
-      backdrop-filter: blur(14px);
-      color: var(--cyan);
-      font-size: 1.15rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      z-index: 40;
+      color: var(--cyan); font-size: 1.15rem; font-weight: 800;
+      cursor: pointer; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; z-index: 40;
     }
 
-    #topBtn.show {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
+    #topBtn.show { opacity: 1; pointer-events: auto; }
 
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 70;
-    }
+    #confettiCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
 
-    /* Modais Glass */
     .overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(3, 5, 12, 0.72);
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(3, 5, 12, 0.74);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      display: none;
-      align-items: center;
-      justify-content: center;
+      display: none; align-items: center; justify-content: center;
       padding: 18px;
     }
 
-    .overlay.show { display: flex; animation: fadeIn 0.16s ease; }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .overlay.show { display: flex; }
 
     .modal {
-      width: 100%;
-      max-width: 415px;
-      background: linear-gradient(155deg, rgba(24, 32, 54, 0.92), rgba(10, 14, 26, 0.94));
+      width: 100%; max-width: 415px;
+      background: linear-gradient(155deg, rgba(24, 32, 54, 0.94), rgba(10, 14, 26, 0.96));
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 26px;
       padding: 26px 22px 22px;
       text-align: center;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
       position: relative;
-      animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: scale(0.94) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-close {
-      position: absolute;
-      top: 13px;
-      right: 13px;
+      position: absolute; top: 13px; right: 13px;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 0.95rem;
-      cursor: pointer;
+      color: var(--text); width: 32px; height: 32px;
+      border-radius: 50%; font-size: 0.95rem; cursor: pointer;
     }
 
     .modal-mute {
-      position: absolute;
-      top: 13px;
-      left: 13px;
+      position: absolute; top: 13px; left: 13px;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text);
-      width: 34px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 0.92rem;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
+      color: var(--text); width: 34px; height: 32px;
+      border-radius: 50%; font-size: 0.92rem; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
     }
 
     .modal-mute.show { display: inline-flex; }
 
-    .modal-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin-bottom: 10px;
-      font-weight: 600;
-    }
+    .modal-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
 
-    /* Visor do Código Gigante com scanline sutil */
     .code-display {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       background: rgba(0, 0, 0, 0.32);
       border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 18px;
-      padding: 14px 10px;
-      margin: 4px 0 14px;
-      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
+      border-radius: 18px; padding: 14px 10px; margin: 4px 0 14px;
     }
 
     .code-display::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 2px,
-        rgba(255, 255, 255, 0.025) 3px
-      );
-    }
-
-    .code-display::before {
-      content: '';
-      position: absolute;
-      left: -30%;
-      top: 0;
-      width: 30%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-      transform: skewX(-18deg);
-      animation: sheen 4.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    @keyframes sheen {
-      0%, 60% { left: -35%; }
-      100% { left: 135%; }
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(255,255,255,0.025) 3px);
     }
 
     .big-code {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
-      font-size: 2.85rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
+      font-size: 2.8rem; font-weight: 800; letter-spacing: 0.08em;
       background: linear-gradient(90deg, #7dd3fc, #e9d5ff, #7dd3fc);
       background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       line-height: 1.05;
-      filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.32));
-      animation: glowShift 5s linear infinite;
     }
 
-    @keyframes glowShift {
-      to { background-position: 200% center; }
-    }
+    .modal-title { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--text); margin-bottom: 14px; min-height: 2.6em; display: flex; align-items: center; justify-content: center; }
 
-    .big-code.pop {
-      animation: codePop 0.35s cubic-bezier(0.22, 1.4, 0.36, 1), glowShift 5s linear infinite;
-    }
-
-    @keyframes codePop {
-      0% { transform: scale(0.86); }
-      60% { transform: scale(1.09); }
-      100% { transform: scale(1); }
-    }
-
-    .modal-title {
-      font-size: 1.02rem;
-      font-weight: 600;
-      line-height: 1.4;
-      color: var(--text);
-      margin-bottom: 16px;
-      min-height: 2.8em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ext-links {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .ext-links { display: flex; gap: 8px; margin-bottom: 10px; }
 
     .ext-btn {
-      flex: 1;
-      text-decoration: none;
+      flex: 1; text-decoration: none;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 9px 10px;
-      border-radius: 11px;
-      transition: all 0.15s ease;
+      color: #e2e8f0; font-size: 0.81rem; font-weight: 600;
+      padding: 9px 10px; border-radius: 11px;
     }
 
-    .ext-btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
+    .modal-actions { display: flex; gap: 8px; }
+
+    .btn-primary, .btn-secondary, .btn-queue, .btn-spin {
+      flex: 1; border: none; border-radius: 13px;
+      padding: 12px 12px; font-family: inherit;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 10px;
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.14); }
+    .btn-queue {
+      width: 100%; margin-top: 8px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.24));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
     }
-
-    .btn-primary, .btn-secondary, .btn-spin {
-      flex: 1;
-      border: none;
-      border-radius: 13px;
-      padding: 13px 14px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #fff;
-      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
     .btn-spin {
-      width: 100%;
-      margin-top: 10px;
+      width: 100%; margin-top: 8px;
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.36), rgba(244, 63, 94, 0.34));
-      border: 1px solid rgba(244, 63, 94, 0.48);
+      border: 1px solid rgba(244, 63, 94, 0.48); color: #fff;
+    }
+
+    .nick-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.07);
       color: #fff;
-    }
-
-    .btn-primary:hover, .btn-secondary:hover, .btn-spin:hover { filter: brightness(1.1); }
-    .btn-primary:active, .btn-secondary:active, .btn-spin:active { transform: scale(0.97); }
-    .btn-primary:disabled, .btn-secondary:disabled, .btn-spin:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .roulette-meta {
-      margin-top: 11px;
-      font-size: 0.72rem;
-      color: var(--muted);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .roulette-meta.show { display: flex; }
-
-    .reset-drawn-btn {
-      background: none;
-      border: none;
-      color: var(--cyan);
       font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-decoration: underline;
-      cursor: pointer;
+      font-size: 1rem;
+      margin: 10px 0 14px;
+      text-align: center;
+      outline: none;
     }
 
-    .qr-box {
-      background: #fff;
-      padding: 14px;
-      border-radius: 18px;
-      display: inline-block;
-      margin: 14px 0 10px;
-    }
+    .nick-input:focus { border-color: var(--cyan); }
 
+    .roulette-meta { margin-top: 10px; font-size: 0.72rem; color: var(--muted); display: none; align-items: center; justify-content: center; gap: 8px; }
+    .roulette-meta.show { display: flex; }
+    .reset-drawn-btn { background: none; border: none; color: var(--cyan); font-family: inherit; font-size: 0.72rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+    .qr-box { background: #fff; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0 10px; }
     .qr-box img { display: block; width: 200px; height: 200px; }
 
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
+      position: fixed; bottom: 24px; left: 50%;
       transform: translateX(-50%) translateY(20px);
       background: rgba(16, 185, 129, 0.95);
-      backdrop-filter: blur(10px);
-      color: #052e16;
-      font-size: 0.86rem;
-      font-weight: 700;
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 80;
+      color: #052e16; font-size: 0.86rem; font-weight: 700;
+      padding: 10px 18px; border-radius: 999px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s; z-index: 80;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 520px) {
       .hide-sm { display: none; }
@@ -937,6 +725,15 @@
         </div>
       </div>
 
+      <!-- Painel Online Agora (Tempo Real) -->
+      <div class="presence-bar">
+        <div class="online-left" id="onlineList">
+          <span class="online-dot"></span>
+          <span style="color:var(--muted);">Conectando...</span>
+        </div>
+        <button class="nick-edit-btn" id="editNickBtn">✏️ Nick</button>
+      </div>
+
       <div class="search-wrap">
         <span class="search-icon">🔍</span>
         <input type="text" id="search" placeholder="Buscar música, artista ou código..." autocomplete="off">
@@ -946,7 +743,8 @@
       <div class="tabs-row">
         <div class="tabs">
           <button class="tab active" data-tab="all">Todas</button>
-          <button class="tab" data-tab="fav">❤️ Favoritas (<span id="favCount">0</span>)</button>
+          <button class="tab" data-tab="queue">🎤 Fila (<span id="queueCount">0</span>)</button>
+          <button class="tab" data-tab="fav">❤️ Favs (<span id="favCount">0</span>)</button>
           <button class="tab" data-tab="recent">🕒 Recentes</button>
         </div>
         <button class="sort-btn" id="sortBtn">Ordenar: Código</button>
@@ -955,17 +753,18 @@
       <div class="alpha-bar" id="alphaBar"></div>
     </header>
 
+    <div class="queue-toolbar" id="queueToolbar">
+      <span id="queueStatusLabel">Fila ao vivo</span>
+      <button class="reset-session-btn" id="clearQueueBtn">Limpar cantadas</button>
+    </div>
+
     <div class="fav-toolbar" id="favToolbar">
       <button class="wa-btn" id="shareWaBtn">📲 Enviar lista no WhatsApp</button>
       <button class="clear-fav-btn" id="clearFavBtn">Limpar</button>
     </div>
 
     <div class="session-bar" id="sessionBar">
-      <div class="session-pill">
-        <span>🔥 <span id="sessionCount">0</span> hoje</span>
-        <span style="opacity:0.4;">•</span>
-        <span class="session-timer" id="sessionTimer">00:00</span>
-      </div>
+      <div>🔥 <strong id="sessionCount">0</strong> hoje • <span class="session-timer" id="sessionTimer">00:00</span></div>
       <button class="reset-session-btn" id="resetSessionBtn">Zerar noite</button>
     </div>
 
@@ -1004,11 +803,23 @@
         <button class="btn-primary" id="modalCopyBtn">Copiar Código</button>
       </div>
 
+      <button class="btn-queue" id="modalQueueBtn">➕ Colocar na fila ao vivo</button>
       <button class="btn-spin" id="spinAgainBtn" style="display:none;">🎲 Girar de novo</button>
       <div class="roulette-meta" id="rouletteMeta">
         <span id="drawnCountText"></span>
         <button class="reset-drawn-btn" id="resetDrawnBtn">Resetar sorteadas</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Nick (Primeira vez) -->
+  <div class="overlay" id="nickModal">
+    <div class="modal">
+      <div class="modal-label">Entrar no rolê</div>
+      <div class="modal-title" style="min-height:auto; margin-bottom:4px;">Qual é o teu nome ou apelido?</div>
+      <div class="subtitle">Sem login — só pra aparecer quem tá online e na fila.</div>
+      <input type="text" class="nick-input" id="nickInput" maxlength="18" placeholder="Ex.: Lucas" autocomplete="off">
+      <button class="btn-primary" style="width:100%;" id="saveNickBtn">Entrar no KaraMIDI</button>
     </div>
   </div>
 
@@ -1034,7 +845,33 @@
     const DRAWN_KEY = "karamidi_drawn_v1";
     const MUTE_KEY = "karamidi_mute_v1";
     const SESSION_KEY = "karamidi_session_start_v1";
+    const USER_ID_KEY = "karamidi_uid_v1";
+    const NICK_KEY = "karamidi_nick_v1";
     const PAGE_SIZE = 150;
+
+    // Configuração do seu Firebase Realtime Database
+    const firebaseConfig = {
+      apiKey: "AIzaSyAJE3_eI27-IPjAFrer9EgGCraR7nXrxoQ",
+      authDomain: "karamidi-782eb.firebaseapp.com",
+      databaseURL: "https://karamidi-782eb-default-rtdb.firebaseio.com",
+      projectId: "karamidi-782eb",
+      storageBucket: "karamidi-782eb.firebasestorage.app",
+      messagingSenderId: "323711287349",
+      appId: "1:323711287349:web:464ca9b52add717ddeb17c"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Identificação leve por dispositivo (sem login e sem depender de IP)
+    let userId = localStorage.getItem(USER_ID_KEY);
+    if (!userId) {
+      userId = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem(USER_ID_KEY, userId);
+    }
+    let userNick = localStorage.getItem(NICK_KEY) || "";
+    let onlineUsers = {};
+    let liveQueue = [];
 
     let allSongs = [];
     let currentTab = 'all';
@@ -1060,11 +897,14 @@
     const countText = document.getElementById('countText');
     const totalSubtitle = document.getElementById('totalSubtitle');
     const favCountEl = document.getElementById('favCount');
+    const queueCountEl = document.getElementById('queueCount');
+    const onlineListEl = document.getElementById('onlineList');
+    const queueToolbar = document.getElementById('queueToolbar');
+    const queueStatusLabel = document.getElementById('queueStatusLabel');
     const favToolbar = document.getElementById('favToolbar');
     const sessionBar = document.getElementById('sessionBar');
     const sessionCountEl = document.getElementById('sessionCount');
     const sessionTimerEl = document.getElementById('sessionTimer');
-    const resetSessionBtn = document.getElementById('resetSessionBtn');
     const sortBtn = document.getElementById('sortBtn');
     const alphaBar = document.getElementById('alphaBar');
     const topBtn = document.getElementById('topBtn');
@@ -1075,13 +915,15 @@
     const modalTitleEl = document.getElementById('modalTitle');
     const modalFavBtn = document.getElementById('modalFavBtn');
     const modalCopyBtn = document.getElementById('modalCopyBtn');
+    const modalQueueBtn = document.getElementById('modalQueueBtn');
     const extLinks = document.getElementById('extLinks');
     const ytLink = document.getElementById('ytLink');
     const lyricsLink = document.getElementById('lyricsLink');
     const spinAgainBtn = document.getElementById('spinAgainBtn');
     const rouletteMeta = document.getElementById('rouletteMeta');
     const drawnCountText = document.getElementById('drawnCountText');
-    const resetDrawnBtn = document.getElementById('resetDrawnBtn');
+    const nickModal = document.getElementById('nickModal');
+    const nickInput = document.getElementById('nickInput');
     let toastTimer;
 
     const letters = ['ALL', '0-9', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
@@ -1091,7 +933,7 @@
     }
 
     function escapeHtml(text) {
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return String(text || '').replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
     function cleanForSearch(title) {
@@ -1102,18 +944,13 @@
       const clean = cleanForSearch(title);
       const sep = clean.indexOf(' - ');
       if (sep > 0) {
-        return {
-          sub: clean.slice(0, sep).trim(),
-          main: clean.slice(sep + 3).trim()
-        };
+        return { sub: clean.slice(0, sep).trim(), main: clean.slice(sep + 3).trim() };
       }
       return { main: clean, sub: '' };
     }
 
     function vibrate(pattern) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate(pattern); } catch (e) {}
-      }
+      if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch (e) {} }
     }
 
     function showToast(msg) {
@@ -1122,6 +959,110 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
     }
+
+    // --- Firebase: Presença Online ---
+    function registerPresence() {
+      if (!userNick) return;
+      const myRef = db.ref('presence/' + userId);
+      const connectedRef = db.ref('.info/connected');
+      connectedRef.on('value', snap => {
+        if (snap.val() === true) {
+          myRef.onDisconnect().remove();
+          myRef.set({ nick: userNick, ts: firebase.database.ServerValue.TIMESTAMP });
+        }
+      });
+    }
+
+    db.ref('presence').on('value', snap => {
+      onlineUsers = snap.val() || {};
+      const entries = Object.entries(onlineUsers);
+      if (!entries.length) {
+        onlineListEl.innerHTML = `<span class="online-dot"></span><span style="color:var(--muted);">Só você por aqui</span>`;
+        return;
+      }
+      onlineListEl.innerHTML = `<span class="online-dot"></span><span style="color:var(--muted);flex-shrink:0;">${entries.length} online:</span>` +
+        entries.map(([id, data]) => {
+          const isMe = id === userId;
+          return `<span class="online-pill ${isMe ? 'me' : ''}">${escapeHtml(data.nick)}${isMe ? ' (você)' : ''}</span>`;
+        }).join('');
+    });
+
+    // --- Firebase: Fila ao Vivo ---
+    db.ref('queue').on('value', snap => {
+      const val = snap.val() || {};
+      liveQueue = Object.entries(val)
+        .map(([id, item]) => ({ id, ...item }))
+        .sort((a, b) => {
+          if (!!a.sung !== !!b.sung) return a.sung ? 1 : -1;
+          return (a.ts || 0) - (b.ts || 0);
+        });
+      const pending = liveQueue.filter(i => !i.sung).length;
+      queueCountEl.textContent = pending;
+      if (currentTab === 'queue') updateView();
+    });
+
+    function addToQueue(song) {
+      if (!userNick) {
+        openNickModal();
+        return;
+      }
+      db.ref('queue').push({
+        code: song.code,
+        title: song.title,
+        nick: userNick,
+        uid: userId,
+        sung: false,
+        ts: Date.now()
+      });
+      vibrate([25, 40, 25]);
+      showToast(`"${cleanForSearch(song.title)}" entrou na fila!`);
+    }
+
+    function toggleQueueSung(id, currentSung, e) {
+      e.stopPropagation();
+      db.ref('queue/' + id).update({ sung: !currentSung });
+      vibrate(20);
+    }
+
+    function removeFromQueue(id, e) {
+      e.stopPropagation();
+      db.ref('queue/' + id).remove();
+      vibrate(20);
+    }
+
+    document.getElementById('clearQueueBtn').addEventListener('click', () => {
+      const sungItems = liveQueue.filter(i => i.sung);
+      if (!sungItems.length) {
+        showToast('Nenhuma música marcada como cantada');
+        return;
+      }
+      sungItems.forEach(i => db.ref('queue/' + i.id).remove());
+      showToast('Cantadas limpas da fila!');
+    });
+
+    // --- Nick Modal ---
+    function openNickModal() {
+      nickInput.value = userNick;
+      nickModal.classList.add('show');
+      setTimeout(() => nickInput.focus(), 100);
+    }
+
+    function saveNick() {
+      const val = nickInput.value.trim().slice(0, 18);
+      if (!val) {
+        showToast('Escolhe um apelido rapidinho 😄');
+        return;
+      }
+      userNick = val;
+      localStorage.setItem(NICK_KEY, userNick);
+      nickModal.classList.remove('show');
+      registerPresence();
+      showToast(`Salve, ${userNick}! 🎤`);
+    }
+
+    document.getElementById('saveNickBtn').addEventListener('click', saveNick);
+    document.getElementById('editNickBtn').addEventListener('click', openNickModal);
+    nickInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveNick(); });
 
     // --- Cronômetro da Noite ---
     function updateSessionTimer() {
@@ -1134,11 +1075,10 @@
         : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       sessionCountEl.textContent = recents.length;
     }
-
     setInterval(updateSessionTimer, 1000);
     updateSessionTimer();
 
-    resetSessionBtn.addEventListener('click', () => {
+    document.getElementById('resetSessionBtn').addEventListener('click', () => {
       recents = [];
       sessionStart = Date.now();
       localStorage.setItem('karamidi_recents', '[]');
@@ -1148,7 +1088,6 @@
       showToast('Noite zerada! Bom rolê 🎤');
     });
 
-    // --- Faíscas ao favoritar ---
     function spawnSparks(el) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -1170,15 +1109,12 @@
       }
     }
 
-    // --- Áudio sintetizado da Roleta ---
     function getAudioCtx() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -1192,18 +1128,15 @@
       osc.frequency.setValueAtTime(pitch, ctx.currentTime);
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.05);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.05);
     }
 
     function playWinFanfare() {
       if (isMuted) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((freq, i) => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -1211,34 +1144,27 @@
         osc.frequency.setValueAtTime(freq, start);
         gain.gain.setValueAtTime(0.11, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(start);
-        osc.stop(start + 0.36);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(start); osc.stop(start + 0.36);
       });
     }
 
     function updateMuteBtn() {
       muteBtn.textContent = isMuted ? '🔇' : '🔊';
-      muteBtn.title = isMuted ? 'Ativar som da roleta' : 'Silenciar som da roleta';
     }
-
     muteBtn.addEventListener('click', () => {
       isMuted = !isMuted;
       localStorage.setItem(MUTE_KEY, String(isMuted));
       updateMuteBtn();
-      vibrate(15);
     });
 
-    // --- Confete ---
     function launchConfetti() {
       const canvas = document.getElementById('confettiCanvas');
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-
       const colors = ['#38bdf8', '#a855f7', '#f43f5e', '#10b981', '#facc15', '#ffffff'];
-      const particles = Array.from({ length: 85 }, () => ({
+      const particles = Array.from({ length: 80 }, () => ({
         x: canvas.width / 2 + (Math.random() - 0.5) * 120,
         y: canvas.height / 2 - 40,
         vx: (Math.random() - 0.5) * 14,
@@ -1249,30 +1175,21 @@
         vrot: (Math.random() - 0.5) * 0.25,
         alpha: 1
       }));
-
       let frames = 0;
       function frame() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         particles.forEach(p => {
-          p.vy += 0.32;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.rot += p.vrot;
+          p.vy += 0.32; p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
           if (frames > 45) p.alpha -= 0.02;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y); ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
           ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
           ctx.restore();
         });
         frames++;
-        if (frames < 105) {
-          requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (frames < 105) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       requestAnimationFrame(frame);
     }
@@ -1281,7 +1198,6 @@
       let safe = escapeHtml(text);
       if (!terms.length) return safe;
       terms.forEach(term => {
-        if (term.length < 1) return;
         const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         safe = safe.replace(new RegExp(`(${escaped})`, 'ig'), '<mark>$1</mark>');
       });
@@ -1294,7 +1210,6 @@
           ${l === 'ALL' ? 'Todas' : l}
         </button>
       `).join('');
-
       alphaBar.querySelectorAll('.alpha-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           currentLetter = btn.dataset.letter;
@@ -1329,9 +1244,7 @@
       }
       vibrate(25);
       saveFavorites();
-      if (activeSong && activeSong.code === code) {
-        updateModalFavBtn(code);
-      }
+      if (activeSong && activeSong.code === code) updateModalFavBtn(code);
       updateView();
     }
 
@@ -1342,8 +1255,7 @@
     }
 
     function updateModalFavBtn(code) {
-      const isFav = favorites.includes(code);
-      modalFavBtn.textContent = isFav ? '❤️ Favorita' : '🤍 Favoritar';
+      modalFavBtn.textContent = favorites.includes(code) ? '❤️ Favorita' : '🤍 Favoritar';
     }
 
     function setModalLinks(title) {
@@ -1372,6 +1284,7 @@
       extLinks.style.display = 'flex';
       modalFavBtn.disabled = false;
       modalCopyBtn.disabled = false;
+      modalQueueBtn.disabled = false;
       spinAgainBtn.disabled = false;
 
       if (fromRoulette) {
@@ -1390,7 +1303,6 @@
 
     function spinRoulette() {
       if (!allSongs.length || isSpinning) return;
-
       let pool = allSongs.filter(s => !drawnCodes.includes(s.code));
       if (pool.length === 0) {
         drawnCodes = [];
@@ -1398,22 +1310,19 @@
         pool = [...allSongs];
         showToast('Todas já foram sorteadas! Reiniciando 🔄');
       }
-
       isSpinning = true;
       getAudioCtx();
       document.getElementById('songModal').classList.add('show');
-
       muteBtn.classList.add('show');
       spinAgainBtn.style.display = 'block';
       spinAgainBtn.disabled = true;
       rouletteMeta.classList.add('show');
       updateRouletteMeta();
-
       extLinks.style.display = 'none';
       modalFavBtn.disabled = true;
       modalCopyBtn.disabled = true;
+      modalQueueBtn.disabled = true;
       modalLabel.textContent = '🎲 Sorteando...';
-      modalCodeEl.classList.remove('pop');
 
       const finalSong = pool[Math.floor(Math.random() * pool.length)];
       const totalSteps = 22;
@@ -1426,21 +1335,17 @@
           modalCodeEl.textContent = fake.code;
           modalTitleEl.textContent = cleanForSearch(fake.title);
           playTick(480 + (step / totalSteps) * 320);
-          const delay = 45 + Math.pow(step / totalSteps, 2.6) * 230;
-          spinTimeout = setTimeout(tick, delay);
+          spinTimeout = setTimeout(tick, 45 + Math.pow(step / totalSteps, 2.6) * 230);
         } else {
           isSpinning = false;
           drawnCodes.push(finalSong.code);
           localStorage.setItem(DRAWN_KEY, JSON.stringify(drawnCodes));
-
-          modalCodeEl.classList.add('pop');
           openSongModal(finalSong.code, true);
           playWinFanfare();
           vibrate([40, 60, 80]);
           launchConfetti();
         }
       }
-
       tick();
     }
 
@@ -1450,9 +1355,7 @@
       document.getElementById('songModal').classList.remove('show');
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('show');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
 
     function copyText(text, successMsg) {
       vibrate(30);
@@ -1469,9 +1372,7 @@
       }
     }
 
-    function copyPageUrl() {
-      copyText(window.location.href, 'Link copiado!');
-    }
+    function copyPageUrl() { copyText(window.location.href, 'Link copiado!'); }
 
     function getFilteredSongs() {
       const rawQuery = searchEl.value.trim();
@@ -1479,44 +1380,74 @@
       const normTerms = rawTerms.map(normalize).filter(Boolean);
       let items = allSongs;
 
-      if (currentTab === 'fav') {
-        items = items.filter(s => favorites.includes(s.code));
-      } else if (currentTab === 'recent') {
-        items = recents.map(c => allSongs.find(s => s.code === c)).filter(Boolean);
-      }
+      if (currentTab === 'fav') items = items.filter(s => favorites.includes(s.code));
+      else if (currentTab === 'recent') items = recents.map(c => allSongs.find(s => s.code === c)).filter(Boolean);
 
       if (currentTab !== 'recent' && currentLetter !== 'ALL') {
         items = items.filter(s => {
           const first = s.normTitle.charAt(0);
-          if (currentLetter === '0-9') return /^[0-9]/.test(first);
-          return first === currentLetter.toLowerCase();
+          return currentLetter === '0-9' ? /^[0-9]/.test(first) : first === currentLetter.toLowerCase();
         });
       }
 
-      if (normTerms.length) {
-        items = items.filter(s => normTerms.every(t => s.searchKey.includes(t)));
-      }
+      if (normTerms.length) items = items.filter(s => normTerms.every(t => s.searchKey.includes(t)));
 
       if (currentTab !== 'recent') {
-        items = [...items].sort((a, b) => {
-          if (sortMode === 'alpha') return a.normTitle.localeCompare(b.normTitle);
-          return a.code.localeCompare(b.code);
-        });
+        items = [...items].sort((a, b) => sortMode === 'alpha' ? a.normTitle.localeCompare(b.normTitle) : a.code.localeCompare(b.code));
       }
-
       return { items, rawQuery, rawTerms };
     }
 
+    function renderQueueView() {
+      loadMoreArea.innerHTML = '';
+      const pending = liveQueue.filter(i => !i.sung).length;
+      queueStatusLabel.textContent = `${pending} na fila • ${liveQueue.length - pending} já cantadas`;
+      countText.textContent = `${liveQueue.length} item(ns) na fila ao vivo`;
+
+      if (!liveQueue.length) {
+        listEl.innerHTML = '<div class="empty">A fila está vazia! Abra qualquer música e toque em <strong>➕ Colocar na fila ao vivo</strong> 🎤</div>';
+        return;
+      }
+
+      listEl.innerHTML = liveQueue.map(item => {
+        const parts = splitTitleParts(item.title);
+        return `
+          <div class="card ${item.sung ? 'sung-card' : ''}" onclick="openSongModal('${item.code}')">
+            <div class="code">${item.code}</div>
+            <div class="song-info">
+              <div class="song-main">${escapeHtml(parts.main)}</div>
+              ${parts.sub ? `<div class="song-sub">${escapeHtml(parts.sub)}</div>` : ''}
+              <span class="singer-badge">🎤 ${escapeHtml(item.nick)}</span>
+            </div>
+            <div class="queue-actions">
+              <button class="q-btn ${item.sung ? '' : 'done'}" onclick="toggleQueueSung('${item.id}', ${!!item.sung}, event)">
+                ${item.sung ? 'Desfazer' : '✓ Já cantei'}
+              </button>
+              <button class="q-btn del" title="Remover" onclick="removeFromQueue('${item.id}', event)">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function updateView() {
-      const { items, rawQuery, rawTerms } = getFilteredSongs();
+      const rawQuery = searchEl.value.trim();
       clearBtn.style.display = rawQuery ? 'block' : 'none';
+      queueToolbar.classList.toggle('show', currentTab === 'queue');
       favToolbar.classList.toggle('show', currentTab === 'fav' && favorites.length > 0);
       sessionBar.classList.toggle('show', currentTab === 'recent');
 
-      if (items.length === 0) {
+      if (currentTab === 'queue') {
+        renderQueueView();
+        return;
+      }
+
+      const { items, rawTerms } = getFilteredSongs();
+
+      if (!items.length) {
         let msg = 'Nenhuma música encontrada 😢';
-        if (currentTab === 'fav' && favorites.length === 0) msg = 'Você ainda não favoritou nenhuma música ❤️';
-        if (currentTab === 'recent' && recents.length === 0) msg = 'As músicas que você abrir vão aparecer aqui 🕒';
+        if (currentTab === 'fav' && !favorites.length) msg = 'Você ainda não favoritou nenhuma música ❤️';
+        if (currentTab === 'recent' && !recents.length) msg = 'As músicas que você abrir vão aparecer aqui 🕒';
         listEl.innerHTML = `<div class="empty">${msg}</div>`;
         loadMoreArea.innerHTML = '';
         countText.textContent = '0 resultados';
@@ -1528,13 +1459,12 @@
         ? `Mostrando ${slice.length} de ${items.length} músicas`
         : `${items.length} música(s)`;
 
-      listEl.innerHTML = slice.map((s, idx) => {
+      listEl.innerHTML = slice.map(s => {
         const isFav = favorites.includes(s.code);
         const alreadySung = currentTab !== 'recent' && recents.includes(s.code);
         const parts = splitTitleParts(s.title);
-        const delay = idx < 18 ? `${idx * 18}ms` : '0ms';
         return `
-          <div class="card" style="animation-delay:${delay}" onclick="openSongModal('${s.code}')">
+          <div class="card" onclick="openSongModal('${s.code}')">
             <div class="code">${s.code}</div>
             <div class="song-info">
               <div class="song-main">
@@ -1558,25 +1488,15 @@
             <button class="load-more-btn all" id="showAllBtn">Mostrar todas (${items.length})</button>
           </div>
         `;
-        document.getElementById('loadMoreBtn').addEventListener('click', () => {
-          visibleCount += PAGE_SIZE;
-          updateView();
-        });
-        document.getElementById('showAllBtn').addEventListener('click', () => {
-          visibleCount = items.length;
-          updateView();
-        });
+        document.getElementById('loadMoreBtn').addEventListener('click', () => { visibleCount += PAGE_SIZE; updateView(); });
+        document.getElementById('showAllBtn').addEventListener('click', () => { visibleCount = items.length; updateView(); });
       } else {
         loadMoreArea.innerHTML = '';
       }
     }
 
     function applySongsData(data) {
-      allSongs = data.map(s => ({
-        ...s,
-        normTitle: normalize(s.title),
-        searchKey: normalize(s.code + ' ' + s.title)
-      }));
+      allSongs = data.map(s => ({ ...s, normTitle: normalize(s.title), searchKey: normalize(s.code + ' ' + s.title) }));
       totalSubtitle.textContent = `${allSongs.length} músicas disponíveis`;
       updateView();
     }
@@ -1584,48 +1504,29 @@
     function fetchFromApi(showFeedback = false) {
       if (showFeedback) showToast('Atualizando catálogo...');
       fetch(API_URL)
-        .then(res => {
-          if (!res.ok) throw new Error('Falha na API');
-          return res.json();
-        })
+        .then(res => { if (!res.ok) throw new Error(); return res.json(); })
         .then(data => {
           localStorage.setItem(CACHE_KEY, JSON.stringify(data));
           applySongsData(data);
           if (showFeedback) showToast(`Atualizado! ${data.length} músicas`);
         })
         .catch(() => {
-          if (!allSongs.length) {
-            listEl.innerHTML = '<div class="empty">Erro ao carregar as músicas da planilha. Confira se a API está pública.</div>';
-          } else if (showFeedback) {
-            showToast('Sem conexão para atualizar agora');
-          }
+          if (!allSongs.length) listEl.innerHTML = '<div class="empty">Erro ao carregar as músicas da planilha.</div>';
+          else if (showFeedback) showToast('Sem conexão para atualizar agora');
         });
     }
 
     window.addEventListener('scroll', () => {
       topBtn.classList.toggle('show', window.scrollY > 400);
-      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
+      if (currentTab !== 'queue' && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
         const { items } = getFilteredSongs();
-        if (visibleCount < items.length) {
-          visibleCount += PAGE_SIZE;
-          updateView();
-        }
+        if (visibleCount < items.length) { visibleCount += PAGE_SIZE; updateView(); }
       }
     });
 
     topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
-    searchEl.addEventListener('input', () => {
-      visibleCount = PAGE_SIZE;
-      updateView();
-    });
-
-    clearBtn.addEventListener('click', () => {
-      searchEl.value = '';
-      visibleCount = PAGE_SIZE;
-      updateView();
-      searchEl.focus();
-    });
+    searchEl.addEventListener('input', () => { visibleCount = PAGE_SIZE; updateView(); });
+    clearBtn.addEventListener('click', () => { searchEl.value = ''; visibleCount = PAGE_SIZE; updateView(); searchEl.focus(); });
 
     document.querySelectorAll('.tab').forEach(tab => {
       tab.addEventListener('click', () => {
@@ -1633,7 +1534,7 @@
         visibleCount = PAGE_SIZE;
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
-        alphaBar.style.display = currentTab === 'recent' ? 'none' : 'flex';
+        alphaBar.style.display = (currentTab === 'recent' || currentTab === 'queue') ? 'none' : 'flex';
         updateView();
       });
     });
@@ -1648,16 +1549,15 @@
     document.getElementById('surpriseBtn').addEventListener('click', spinRoulette);
     spinAgainBtn.addEventListener('click', spinRoulette);
 
-    resetDrawnBtn.addEventListener('click', () => {
+    document.getElementById('resetDrawnBtn').addEventListener('click', () => {
       drawnCodes = [];
       localStorage.setItem(DRAWN_KEY, '[]');
       updateRouletteMeta();
-      showToast('Roleta resetada! Todas as músicas voltaram 🔄');
+      showToast('Roleta resetada! 🔄');
     });
 
     document.getElementById('qrBtn').addEventListener('click', () => {
-      const url = encodeURIComponent(window.location.href);
-      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${url}`;
+      document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(window.location.href)}`;
       document.getElementById('qrModal').classList.add('show');
     });
 
@@ -1665,8 +1565,7 @@
       const favSongs = allSongs.filter(s => favorites.includes(s.code));
       if (!favSongs.length) return;
       const lines = favSongs.map(s => `• *${s.code}* — ${s.title}`).join('\n');
-      const text = `🎤 *Minhas músicas no Karaokê:*\n\n${lines}`;
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent('🎤 *Minhas músicas no Karaokê:*\n\n' + lines)}`, '_blank');
     });
 
     document.getElementById('clearFavBtn').addEventListener('click', () => {
@@ -1681,14 +1580,22 @@
       if (activeSong) copyText(activeSong.code, `Código ${activeSong.code} copiado!`);
     });
 
-    modalFavBtn.addEventListener('click', (e) => {
+    modalFavBtn.addEventListener('click', e => {
       if (activeSong) toggleFav(activeSong.code, e);
+    });
+
+    modalQueueBtn.addEventListener('click', () => {
+      if (activeSong) {
+        addToQueue(activeSong);
+        closeSongModal();
+      }
     });
 
     document.querySelectorAll('.overlay').forEach(ov => {
       ov.addEventListener('click', e => {
         if (e.target === ov) {
           if (ov.id === 'songModal') closeSongModal();
+          else if (ov.id === 'nickModal' && !userNick) return;
           else ov.classList.remove('show');
         }
       });
@@ -1699,10 +1606,11 @@
     updateMuteBtn();
 
     const cached = localStorage.getItem(CACHE_KEY);
-    if (cached) {
-      try { applySongsData(JSON.parse(cached)); } catch (e) {}
-    }
+    if (cached) { try { applySongsData(JSON.parse(cached)); } catch (e) {} }
     fetchFromApi(false);
+
+    if (!userNick) openNickModal();
+    else registerPresence();
   </script>
 </body>
 </html>
