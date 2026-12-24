@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <title>KaraMIDI — Catálogo & Fila ao Vivo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <title>KaraMIDI — Réveillon 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
   <!-- Firebase SDK (Compat para funcionar direto no GitHub Pages) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #05070e;
-      --glass: rgba(255, 255, 255, 0.045);
-      --glass-hover: rgba(255, 255, 255, 0.085);
-      --border: rgba(255, 255, 255, 0.1);
-      --cyan: #38bdf8;
-      --indigo: #818cf8;
-      --violet: #a855f7;
-      --rose: #f43f5e;
-      --green: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --dim: #64748b;
+      --bg: #070606;
+      --surface: rgba(255, 248, 225, 0.045);
+      --surface-hover: rgba(212, 175, 55, 0.1);
+      --border: rgba(212, 175, 55, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --gold: #f5d061;
+      --gold-deep: #c5962c;
+      --champagne: #f8e7b9;
+      --ivory: #fdfaf2;
+      --muted: #b0a896;
+      --dim: #736c5e;
+      --green: #34d399;
+      --rose: #fb7185;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -29,63 +30,32 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
-      color: var(--text);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 55, 0.16), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 80%, rgba(197, 150, 44, 0.09), transparent 60%);
+      color: var(--ivory);
       min-height: 100vh;
       padding: 0 14px 80px;
       overflow-x: hidden;
     }
 
-    .aurora {
+    #sparkleCanvas {
       position: fixed;
       inset: 0;
-      z-index: -2;
-      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(95px);
-      opacity: 0.28;
-      animation: floatOrb 18s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 420px; height: 420px;
-      background: radial-gradient(circle, #38bdf8, transparent 70%);
-      top: -120px; left: -80px;
-    }
-
-    .orb-2 {
-      width: 460px; height: 460px;
-      background: radial-gradient(circle, #a855f7, transparent 70%);
-      top: 18%; right: -140px;
-      animation-duration: 22s; animation-delay: -5s;
-    }
-
-    .orb-3 {
-      width: 380px; height: 380px;
-      background: radial-gradient(circle, #ec4899, transparent 70%);
-      bottom: -120px; left: 25%;
-      opacity: 0.16;
-      animation-duration: 26s; animation-delay: -9s;
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(36px, 28px) scale(1.08); }
-      100% { transform: translate(-24px, 42px) scale(0.95); }
-    }
-
-    .grain {
-      position: fixed;
-      inset: 0;
       z-index: -1;
+      opacity: 0.55;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
       pointer-events: none;
-      opacity: 0.03;
-      background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
-      background-size: 3px 3px;
+      z-index: 70;
     }
 
     .container { max-width: 780px; margin: 0 auto; }
@@ -94,12 +64,35 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(5, 7, 14, 0.74);
+      background: rgba(7, 6, 6, 0.82);
       backdrop-filter: blur(20px) saturate(140%);
       -webkit-backdrop-filter: blur(20px) saturate(140%);
-      padding: 14px 14px 12px;
+      padding: 12px 14px 12px;
       margin: 0 -14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Faixa Contagem Regressiva Ano Novo */
+    .nye-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(197, 150, 44, 0.16), rgba(245, 208, 97, 0.22), rgba(197, 150, 44, 0.16));
+      border: 1px solid rgba(245, 208, 97, 0.35);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--champagne);
+      letter-spacing: 0.03em;
+    }
+
+    .nye-countdown {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      font-weight: 800;
     }
 
     .brand-row {
@@ -113,33 +106,34 @@
     .brand { display: flex; align-items: center; gap: 10px; }
 
     .logo-badge {
-      width: 38px; height: 38px;
+      width: 40px; height: 40px;
       border-radius: 12px;
       display: grid; place-items: center;
-      font-size: 1.15rem;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.9), rgba(168, 85, 247, 0.9));
-      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255,255,255,0.4);
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, #f5d061 0%, #c5962c 60%, #7d5c14 100%);
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      color: #140f02;
     }
 
     h1 {
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-      font-size: 1.32rem;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      background: linear-gradient(95deg, #ffffff 20%, #bae6fd 70%, #d8b4fe);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: linear-gradient(95deg, #ffffff 10%, #f8e7b9 45%, #f5d061 85%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      line-height: 1.05;
     }
 
-    .subtitle { font-size: 0.71rem; color: var(--muted); font-weight: 500; }
+    .subtitle { font-size: 0.71rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
 
-    .header-actions { display: flex; align-items: center; gap: 5px; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
 
     .icon-btn {
-      background: var(--glass);
-      backdrop-filter: blur(12px);
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--champagne);
       border-radius: 11px;
       padding: 7px 10px;
       font-size: 0.82rem;
@@ -149,15 +143,16 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: all 0.18s ease;
     }
 
-    .icon-btn:hover { background: var(--glass-hover); border-color: rgba(255, 255, 255, 0.22); }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--gold); }
     .icon-btn:active { transform: scale(0.95); }
 
     .icon-btn.surprise {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 63, 94, 0.25));
-      border-color: rgba(244, 63, 94, 0.42);
+      background: linear-gradient(135deg, rgba(245, 208, 97, 0.25), rgba(197, 150, 44, 0.22));
+      border-color: rgba(245, 208, 97, 0.6);
+      color: var(--ivory);
     }
 
     /* Barra de Presença / Online agora */
@@ -167,10 +162,10 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 248, 225, 0.03);
+      border: 1px solid var(--border-soft);
       font-size: 0.74rem;
     }
 
@@ -188,32 +183,32 @@
     .online-dot {
       width: 7px; height: 7px;
       border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
       flex-shrink: 0;
     }
 
     .online-pill {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
-      color: #e2e8f0;
+      color: var(--champagne);
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .online-pill.me {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+      background: rgba(245, 208, 97, 0.16);
+      border-color: rgba(245, 208, 97, 0.45);
+      color: var(--gold);
     }
 
     .nick-edit-btn {
       background: none;
       border: none;
-      color: var(--cyan);
+      color: var(--gold);
       font-family: inherit;
       font-size: 0.73rem;
       font-weight: 600;
@@ -228,7 +223,7 @@
       position: absolute;
       left: 14px; top: 50%;
       transform: translateY(-50%);
-      font-size: 0.94rem; opacity: 0.7;
+      font-size: 0.92rem; opacity: 0.75;
       pointer-events: none;
     }
 
@@ -237,28 +232,28 @@
       padding: 12px 40px 12px 40px;
       font-size: 0.94rem;
       font-family: inherit;
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--ivory);
+      background: rgba(255, 248, 225, 0.05);
+      border: 1px solid var(--border);
       border-radius: 14px;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.25s, background 0.2s;
     }
 
-    #search::placeholder { color: #64748b; }
+    #search::placeholder { color: var(--dim); }
 
     #search:focus {
-      background: rgba(255, 255, 255, 0.085);
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+      background: rgba(255, 248, 225, 0.08);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 4px rgba(245, 208, 97, 0.12);
     }
 
     #clearBtn {
       position: absolute;
       right: 10px; top: 50%;
       transform: translateY(-50%);
-      background: rgba(255, 255, 255, 0.12);
-      border: none; color: var(--text);
+      background: rgba(245, 208, 97, 0.18);
+      border: none; color: var(--champagne);
       width: 26px; height: 26px;
       border-radius: 50%; font-size: 0.78rem;
       cursor: pointer; display: none;
@@ -276,10 +271,10 @@
     .tabs {
       display: flex;
       gap: 3px;
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 248, 225, 0.035);
       padding: 4px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -293,7 +288,7 @@
       font-family: inherit;
       font-size: 0.78rem;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
@@ -301,15 +296,16 @@
     }
 
     .tab.active {
-      color: #fff;
-      background: rgba(255, 255, 255, 0.13);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      color: #140f02;
+      background: linear-gradient(135deg, #f8e7b9, #f5d061);
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(245, 208, 97, 0.25);
     }
 
     .sort-btn {
-      background: var(--glass);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--champagne);
       font-family: inherit;
       font-size: 0.74rem;
       font-weight: 600;
@@ -333,8 +329,8 @@
       min-width: 30px; height: 26px;
       padding: 0 8px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 248, 225, 0.025);
       color: var(--muted);
       font-family: inherit;
       font-size: 0.72rem;
@@ -343,8 +339,10 @@
     }
 
     .alpha-btn.active {
-      background: linear-gradient(135deg, var(--cyan), var(--violet));
-      color: #fff; border-color: transparent;
+      background: linear-gradient(135deg, #f5d061, #c5962c);
+      color: #140f02;
+      border-color: transparent;
+      font-weight: 800;
     }
 
     .fav-toolbar, .session-bar, .queue-toolbar {
@@ -358,19 +356,19 @@
 
     .session-bar, .queue-toolbar {
       justify-content: space-between;
-      background: var(--glass);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 13px;
       padding: 9px 13px;
       font-size: 0.8rem;
-      color: #cbd5e1;
+      color: var(--champagne);
     }
 
-    .session-timer { font-family: 'JetBrains Mono', monospace; color: var(--cyan); font-weight: 700; }
+    .session-timer { font-family: 'JetBrains Mono', monospace; color: var(--gold); font-weight: 700; }
 
     .reset-session-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
       color: var(--muted);
       font-family: inherit;
       font-size: 0.73rem;
@@ -382,8 +380,8 @@
 
     .wa-btn {
       flex: 1;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
       color: #6ee7b7;
       font-family: inherit;
       font-size: 0.82rem; font-weight: 700;
@@ -391,8 +389,8 @@
     }
 
     .clear-fav-btn {
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.35);
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
       color: #fda4af;
       font-family: inherit;
       font-size: 0.82rem; font-weight: 600;
@@ -408,14 +406,13 @@
       align-items: center;
     }
 
-    #list { display: flex; flex-direction: column; gap: 8px; }
+    #list { display: flex; flex-direction: column; gap: 9px; }
 
     .card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+      background: linear-gradient(120deg, rgba(255, 248, 225, 0.05), rgba(212, 175, 55, 0.02));
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid rgba(245, 208, 97, 0.55);
+      border-radius: 14px;
       padding: 12px 13px;
       display: flex;
       align-items: center;
@@ -425,14 +422,14 @@
     }
 
     .card:hover {
-      background: var(--glass-hover);
-      border-color: rgba(125, 211, 252, 0.3);
+      background: var(--surface-hover);
+      border-color: rgba(245, 208, 97, 0.55);
       transform: translateY(-1px);
     }
 
     .card.sung-card {
-      opacity: 0.55;
-      border-color: rgba(16, 185, 129, 0.25);
+      opacity: 0.52;
+      border-left-color: rgba(52, 211, 153, 0.5);
     }
 
     .card.sung-card .song-main { text-decoration: line-through; }
@@ -440,19 +437,19 @@
     .code {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 0.84rem;
-      font-weight: 700;
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(245, 208, 97, 0.38);
       padding: 8px 9px;
-      border-radius: 11px;
+      border-radius: 10px;
       min-width: 74px;
       text-align: center;
       flex-shrink: 0;
     }
 
     .song-info { flex: 1; min-width: 0; }
-    .song-main { font-size: 0.94rem; font-weight: 600; line-height: 1.3; color: var(--text); word-break: break-word; }
+    .song-main { font-size: 0.94rem; font-weight: 600; line-height: 1.3; color: var(--ivory); word-break: break-word; }
     .song-sub { font-size: 0.77rem; font-weight: 500; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .singer-badge {
@@ -460,9 +457,8 @@
       margin-top: 4px;
       font-size: 0.7rem;
       font-weight: 700;
-      color: #d8b4fe;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: #140f02;
+      background: linear-gradient(135deg, #f8e7b9, #f5d061);
       padding: 2px 8px;
       border-radius: 999px;
     }
@@ -470,9 +466,9 @@
     .queue-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
     .q-btn {
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text);
+      border: 1px solid var(--border);
+      background: rgba(255, 248, 225, 0.06);
+      color: var(--ivory);
       border-radius: 10px;
       padding: 7px 9px;
       font-size: 0.74rem;
@@ -482,20 +478,20 @@
     }
 
     .q-btn.done {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
       color: #6ee7b7;
     }
 
     .q-btn.del {
-      background: rgba(244, 63, 94, 0.14);
-      border-color: rgba(244, 63, 94, 0.35);
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.35);
       color: #fda4af;
     }
 
     .sung-tag { display: inline-block; margin-left: 6px; font-size: 0.67rem; font-weight: 600; color: var(--dim); }
 
-    mark { background: rgba(250, 204, 21, 0.24); color: #fde047; padding: 0 2px; border-radius: 4px; }
+    mark { background: rgba(245, 208, 97, 0.28); color: #fff4c2; padding: 0 2px; border-radius: 4px; }
 
     .fav-btn {
       position: relative;
@@ -530,35 +526,33 @@
     .load-more-wrap { display: flex; gap: 8px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 
     .load-more-btn {
-      background: var(--glass);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
       font-family: inherit;
       font-size: 0.85rem; font-weight: 700;
       padding: 11px 18px; border-radius: 13px; cursor: pointer;
     }
 
-    .load-more-btn.all { color: var(--text); border-color: rgba(255, 255, 255, 0.16); }
+    .load-more-btn.all { color: var(--ivory); border-color: var(--border-soft); }
 
     .empty, .loading { text-align: center; padding: 54px 16px; color: var(--muted); font-size: 0.94rem; }
 
     #topBtn {
       position: fixed; right: 18px; bottom: 22px;
       width: 44px; height: 44px; border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(15, 20, 34, 0.82);
-      color: var(--cyan); font-size: 1.15rem; font-weight: 800;
+      border: 1px solid var(--border);
+      background: rgba(18, 15, 10, 0.9);
+      color: var(--gold); font-size: 1.15rem; font-weight: 800;
       cursor: pointer; opacity: 0; pointer-events: none;
       transition: all 0.2s ease; z-index: 40;
     }
 
     #topBtn.show { opacity: 1; pointer-events: auto; }
 
-    #confettiCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 70; }
-
     .overlay {
       position: fixed; inset: 0; z-index: 50;
-      background: rgba(3, 5, 12, 0.74);
+      background: rgba(5, 4, 3, 0.8);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: none; align-items: center; justify-content: center;
@@ -569,66 +563,61 @@
 
     .modal {
       width: 100%; max-width: 415px;
-      background: linear-gradient(155deg, rgba(24, 32, 54, 0.94), rgba(10, 14, 26, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(155deg, #17130b 0%, #0b0907 100%);
+      border: 1px solid rgba(245, 208, 97, 0.35);
       border-radius: 26px;
       padding: 26px 22px 22px;
       text-align: center;
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72), 0 0 40px rgba(212, 175, 55, 0.08);
       position: relative;
     }
 
     .modal-close {
       position: absolute; top: 13px; right: 13px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--text); width: 32px; height: 32px;
+      background: rgba(255, 248, 225, 0.08);
+      border: 1px solid var(--border-soft);
+      color: var(--ivory); width: 32px; height: 32px;
       border-radius: 50%; font-size: 0.95rem; cursor: pointer;
     }
 
     .modal-mute {
       position: absolute; top: 13px; left: 13px;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text); width: 34px; height: 32px;
+      background: rgba(255, 248, 225, 0.08);
+      border: 1px solid var(--border-soft);
+      color: var(--ivory); width: 34px; height: 32px;
       border-radius: 50%; font-size: 0.92rem; cursor: pointer;
       display: none; align-items: center; justify-content: center;
     }
 
     .modal-mute.show { display: inline-flex; }
 
-    .modal-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    .modal-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gold); margin-bottom: 10px; font-weight: 700; }
 
     .code-display {
       position: relative; overflow: hidden;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(125, 211, 252, 0.25);
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(245, 208, 97, 0.42);
       border-radius: 18px; padding: 14px 10px; margin: 4px 0 14px;
-    }
-
-    .code-display::after {
-      content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(255,255,255,0.025) 3px);
     }
 
     .big-code {
       font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 2.8rem; font-weight: 800; letter-spacing: 0.08em;
-      background: linear-gradient(90deg, #7dd3fc, #e9d5ff, #7dd3fc);
+      background: linear-gradient(90deg, #fff4c2, #f5d061, #c5962c, #fff4c2);
       background-size: 200% auto;
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       line-height: 1.05;
     }
 
-    .modal-title { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--text); margin-bottom: 14px; min-height: 2.6em; display: flex; align-items: center; justify-content: center; }
+    .modal-title { font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--ivory); margin-bottom: 14px; min-height: 2.6em; display: flex; align-items: center; justify-content: center; }
 
     .ext-links { display: flex; gap: 8px; margin-bottom: 10px; }
 
     .ext-btn {
       flex: 1; text-decoration: none;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0; font-size: 0.81rem; font-weight: 600;
+      background: rgba(255, 248, 225, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--champagne); font-size: 0.81rem; font-weight: 600;
       padding: 9px 10px; border-radius: 11px;
     }
 
@@ -640,27 +629,38 @@
       font-size: 0.88rem; font-weight: 700; cursor: pointer;
     }
 
-    .btn-primary { background: linear-gradient(135deg, #38bdf8, #6366f1); color: #fff; }
-    .btn-secondary { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.14); }
+    .btn-primary {
+      background: linear-gradient(135deg, #f8e7b9, #f5d061, #c5962c);
+      color: #140f02;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 248, 225, 0.07);
+      color: var(--ivory);
+      border: 1px solid var(--border-soft);
+    }
+
     .btn-queue {
       width: 100%; margin-top: 8px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.24));
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
       color: #a7f3d0;
     }
+
     .btn-spin {
       width: 100%; margin-top: 8px;
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.36), rgba(244, 63, 94, 0.34));
-      border: 1px solid rgba(244, 63, 94, 0.48); color: #fff;
+      background: rgba(245, 208, 97, 0.18);
+      border: 1px solid rgba(245, 208, 97, 0.5);
+      color: var(--gold);
     }
 
     .nick-input {
       width: 100%;
       padding: 13px 14px;
       border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.07);
-      color: #fff;
+      border: 1px solid var(--border);
+      background: rgba(255, 248, 225, 0.07);
+      color: var(--ivory);
       font-family: inherit;
       font-size: 1rem;
       margin: 10px 0 14px;
@@ -668,11 +668,11 @@
       outline: none;
     }
 
-    .nick-input:focus { border-color: var(--cyan); }
+    .nick-input:focus { border-color: var(--gold); }
 
     .roulette-meta { margin-top: 10px; font-size: 0.72rem; color: var(--muted); display: none; align-items: center; justify-content: center; gap: 8px; }
     .roulette-meta.show { display: flex; }
-    .reset-drawn-btn { background: none; border: none; color: var(--cyan); font-family: inherit; font-size: 0.72rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .reset-drawn-btn { background: none; border: none; color: var(--gold); font-family: inherit; font-size: 0.72rem; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
     .qr-box { background: #fff; padding: 14px; border-radius: 18px; display: inline-block; margin: 14px 0 10px; }
     .qr-box img { display: block; width: 200px; height: 200px; }
@@ -680,8 +680,8 @@
     .toast {
       position: fixed; bottom: 24px; left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: rgba(16, 185, 129, 0.95);
-      color: #052e16; font-size: 0.86rem; font-weight: 700;
+      background: linear-gradient(135deg, #f8e7b9, #f5d061);
+      color: #140f02; font-size: 0.86rem; font-weight: 800;
       padding: 10px 18px; border-radius: 999px;
       opacity: 0; pointer-events: none;
       transition: opacity 0.2s, transform 0.2s; z-index: 80;
@@ -696,19 +696,18 @@
   </style>
 </head>
 <body>
-  <div class="aurora">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
-  <div class="grain"></div>
+  <canvas id="sparkleCanvas"></canvas>
   <canvas id="confettiCanvas"></canvas>
 
   <div class="container">
     <header>
+      <div class="nye-banner" id="nyeBanner">
+        ✨ RÉVEILLON 2027 • <span class="nye-countdown" id="nyeCountdown">--d --:--:--</span>
+      </div>
+
       <div class="brand-row">
         <div class="brand">
-          <div class="logo-badge">🎤</div>
+          <div class="logo-badge">🥂</div>
           <div>
             <h1>KaraMIDI</h1>
             <div class="subtitle" id="totalSubtitle">Carregando catálogo...</div>
@@ -764,7 +763,7 @@
     </div>
 
     <div class="session-bar" id="sessionBar">
-      <div>🔥 <strong id="sessionCount">0</strong> hoje • <span class="session-timer" id="sessionTimer">00:00</span></div>
+      <div>🥂 <strong id="sessionCount">0</strong> hoje • <span class="session-timer" id="sessionTimer">00:00</span></div>
       <button class="reset-session-btn" id="resetSessionBtn">Zerar noite</button>
     </div>
 
@@ -815,11 +814,11 @@
   <!-- Modal Nick (Primeira vez) -->
   <div class="overlay" id="nickModal">
     <div class="modal">
-      <div class="modal-label">Entrar no rolê</div>
+      <div class="modal-label">✨ Réveillon 2027</div>
       <div class="modal-title" style="min-height:auto; margin-bottom:4px;">Qual é o teu nome ou apelido?</div>
       <div class="subtitle">Sem login — só pra aparecer quem tá online e na fila.</div>
       <input type="text" class="nick-input" id="nickInput" maxlength="18" placeholder="Ex.: Lucas" autocomplete="off">
-      <button class="btn-primary" style="width:100%;" id="saveNickBtn">Entrar no KaraMIDI</button>
+      <button class="btn-primary" style="width:100%;" id="saveNickBtn">Entrar na Festa</button>
     </div>
   </div>
 
@@ -849,7 +848,7 @@
     const NICK_KEY = "karamidi_nick_v1";
     const PAGE_SIZE = 150;
 
-    // Configuração do seu Firebase Realtime Database
+    // Configuração do Firebase Realtime Database
     const firebaseConfig = {
       apiKey: "AIzaSyAJE3_eI27-IPjAFrer9EgGCraR7nXrxoQ",
       authDomain: "karamidi-782eb.firebaseapp.com",
@@ -863,7 +862,70 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // Identificação leve por dispositivo (sem login e sem depender de IP)
+    // Partículas douradas de fundo (estilo champanhe/fogos suaves)
+    (function initSparkles() {
+      const canvas = document.getElementById('sparkleCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, dots = [];
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+      for (let i = 0; i < 38; i++) {
+        dots.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.8 + 0.5,
+          vy: -(Math.random() * 0.25 + 0.08),
+          vx: (Math.random() - 0.5) * 0.14,
+          a: Math.random() * 0.6 + 0.2
+        });
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        dots.forEach(d => {
+          d.y += d.vy;
+          d.x += d.vx;
+          if (d.y < -10) { d.y = h + 10; d.x = Math.random() * w; }
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 208, 97, ${d.a})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Contagem regressiva para a virada 2027
+    const targetNYE = new Date('2027-01-01T00:00:00-03:00').getTime();
+    let celebrated2027 = false;
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetNYE - now;
+      const banner = document.getElementById('nyeBanner');
+      const el = document.getElementById('nyeCountdown');
+      if (diff <= 0) {
+        banner.innerHTML = '🥂 FELIZ 2027! BORA CANTAR! ✨';
+        if (!celebrated2027) {
+          celebrated2027 = true;
+          launchConfetti();
+        }
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = n => String(n).padStart(2, '0');
+      el.textContent = d > 0 ? `${d}d ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Identificação leve por dispositivo
     let userId = localStorage.getItem(USER_ID_KEY);
     if (!userId) {
       userId = "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -1002,10 +1064,7 @@
     });
 
     function addToQueue(song) {
-      if (!userNick) {
-        openNickModal();
-        return;
-      }
+      if (!userNick) { openNickModal(); return; }
       db.ref('queue').push({
         code: song.code,
         title: song.title,
@@ -1057,7 +1116,7 @@
       localStorage.setItem(NICK_KEY, userNick);
       nickModal.classList.remove('show');
       registerPresence();
-      showToast(`Salve, ${userNick}! 🎤`);
+      showToast(`Feliz 2027, ${userNick}! 🥂`);
     }
 
     document.getElementById('saveNickBtn').addEventListener('click', saveNick);
@@ -1085,7 +1144,7 @@
       localStorage.setItem(SESSION_KEY, String(sessionStart));
       updateSessionTimer();
       updateView();
-      showToast('Noite zerada! Bom rolê 🎤');
+      showToast('Noite zerada! Bom Réveillon 🥂');
     });
 
     function spawnSparks(el) {
@@ -1093,7 +1152,7 @@
       const rect = el.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-      const colors = ['#f43f5e', '#fb7185', '#fde047', '#38bdf8', '#c084fc'];
+      const colors = ['#f5d061', '#fff4c2', '#c5962c', '#fb7185', '#ffffff'];
       for (let i = 0; i < 8; i++) {
         const spark = document.createElement('div');
         spark.className = 'spark';
@@ -1163,11 +1222,11 @@
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ['#38bdf8', '#a855f7', '#f43f5e', '#10b981', '#facc15', '#ffffff'];
-      const particles = Array.from({ length: 80 }, () => ({
-        x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+      const colors = ['#f5d061', '#fff4c2', '#c5962c', '#ffffff', '#e2b94e'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
         y: canvas.height / 2 - 40,
-        vx: (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 15,
         vy: -Math.random() * 12 - 4,
         size: Math.random() * 7 + 4,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -1275,7 +1334,7 @@
       addRecent(song.code);
       updateView();
 
-      modalLabel.textContent = fromRoulette ? '🎉 Música Sorteada!' : 'Digite no Karaokê';
+      modalLabel.textContent = fromRoulette ? '🥂 Música Sorteada!' : 'Digite no Karaokê';
       modalCodeEl.textContent = song.code;
       modalTitleEl.textContent = cleanForSearch(song.title);
       setModalLinks(song.title);
@@ -1497,7 +1556,7 @@
 
     function applySongsData(data) {
       allSongs = data.map(s => ({ ...s, normTitle: normalize(s.title), searchKey: normalize(s.code + ' ' + s.title) }));
-      totalSubtitle.textContent = `${allSongs.length} músicas disponíveis`;
+      totalSubtitle.textContent = `${allSongs.length} músicas • Edição Ano Novo`;
       updateView();
     }
 
@@ -1565,7 +1624,7 @@
       const favSongs = allSongs.filter(s => favorites.includes(s.code));
       if (!favSongs.length) return;
       const lines = favSongs.map(s => `• *${s.code}* — ${s.title}`).join('\n');
-      window.open(`https://wa.me/?text=${encodeURIComponent('🎤 *Minhas músicas no Karaokê:*\n\n' + lines)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent('🥂 *Minhas músicas no Karaokê de Ano Novo:*\n\n' + lines)}`, '_blank');
     });
 
     document.getElementById('clearFavBtn').addEventListener('click', () => {
