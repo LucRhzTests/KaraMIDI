@@ -921,7 +921,7 @@
     function addToQueue(song) {
       if (!db) { showToast('Sem conexão com a fila agora'); return; }
       if (!userNick) { openNickModal(); return; }
-      if (Date.now() - lastQueuePush < 1200) return; // evita toque duplo
+      if (Date.now() - lastQueuePush < 1200) return;
       lastQueuePush = Date.now();
 
       db.ref('queue').push({
@@ -1356,12 +1356,20 @@
     }
 
     function applySongsData(data) {
-      allSongs = data.map(s => ({
-        code: String(s.code),
-        title: String(s.title),
-        normTitle: normalize(s.title),
-        searchKey: normalize(s.code + ' ' + s.title)
-      }));
+      allSongs = data.map(s => {
+        const rawCode = String(s.code).trim();
+        const isNumeric = /^\d+$/.test(rawCode);
+        const newCode = isNumeric
+          ? String(Number(rawCode) + 1).padStart(rawCode.length, '0')
+          : rawCode;
+        const title = String(s.title);
+        return {
+          code: newCode,
+          title,
+          normTitle: normalize(title),
+          searchKey: normalize(newCode + ' ' + title)
+        };
+      });
       totalSubtitle.textContent = `${allSongs.length} músicas • Edição Ano Novo`;
       updateView();
     }
